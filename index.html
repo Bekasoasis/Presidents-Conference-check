@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>檢核會議檢索</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--z:1;
+--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#f4f6f8);--mute:light-dark(#55616d,#b3bec8);--line:light-dark(#d3d9de,#39434d);
+--soft:light-dark(#f1f3f5,#1b2229);--key:#ffd84a;--keyink:#101418;
+--red:light-dark(#c01227,#ff8a8f);--org:light-dark(#a84300,#ffa766);--grn:light-dark(#0f6b3c,#6fd6a0);
+--b1:light-dark(#1f8a55,#3fae78);--b2:light-dark(#2f6fb5,#5b9be0);--b3:light-dark(#aeb8c1,#66727d);--b4:light-dark(#fff,#101418)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+/* 1rem = 14pt，全頁不得小於 1rem；A+ 可放大 */
+html{font-size:calc(14pt*var(--z))}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.45 "Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.15rem .6rem;min-height:40px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--ink)}
+button[aria-pressed=true],.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.main{font-weight:700}.main:disabled{opacity:.45;cursor:default}
+.txt{border:0;background:none;text-decoration:underline;text-underline-offset:4px;padding:0 .2rem}
+:focus-visible{outline:3px solid var(--b2);outline-offset:1px}
+input,textarea{width:100%;background:var(--bg);border:1px solid var(--mute);border-radius:8px;padding:.25rem .5rem;min-height:44px}
+textarea{resize:vertical;display:block}::placeholder{color:var(--mute);opacity:1}
+[hidden]{display:none!important}
+header,main{padding-inline:max(16px,2.5vw)}
+header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-block:12px}
+#q{flex:1 1 12rem;width:auto}
+#old{padding:6px max(16px,2.5vw);font-weight:700;background:var(--key);color:var(--keyink)}
+h1{font-size:1.6rem;line-height:1.25;margin:0;overflow-wrap:anywhere}
+.head{display:flex;gap:8px 20px;align-items:center;flex-wrap:wrap;margin:10px 0 14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.red{color:var(--red);font-weight:700}.org{color:var(--org);font-weight:700}.grn{color:var(--grn);font-weight:700}.mute{color:var(--mute)}
+table{width:100%;border-collapse:collapse}
+th{text-align:start;font-weight:400;color:var(--mute);padding:6px 10px;border-bottom:2px solid var(--ink);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr[data-g],tbody tr[data-c]{cursor:pointer}tbody tr[data-g]:hover,tbody tr[data-c]:hover{background:var(--soft)}
+.num{text-align:end;font-size:1.35rem;font-variant-numeric:tabular-nums;width:6.2rem}th.num{font-size:1rem}
+.num.z{color:var(--line)}
+.home td{padding-block:13px}.home .gn{font-size:1.25rem;font-weight:700;white-space:nowrap;width:1%}
+.gn button{border:0;background:none;font-weight:700;padding:0;min-height:0}
+.bar{display:flex;height:1.5rem;border:1px solid var(--mute);border-radius:4px;overflow:hidden;background:var(--b4)}
+.bar i{display:block}.k1{background:var(--b1)}.k2{background:var(--b2)}.k3{background:var(--b3)}
+th .sw{display:inline-block;width:.8rem;height:.8rem;border:1px solid var(--mute);margin-inline-end:.35rem;vertical-align:-.05rem}
+.list{table-layout:fixed}.list th:nth-child(1){width:6.2rem}.list th:nth-child(3){width:11rem}.list th:nth-child(4){width:7.2rem}.list th:nth-child(5){width:5.4rem}.list th:nth-child(6){width:6rem}
+.list td{overflow-wrap:anywhere}.list tr.on td{background:var(--soft);border-bottom-color:transparent;font-weight:700}
+.nb{white-space:nowrap}.list .ti{text-align:start;white-space:normal;border:0;background:none;padding:0;min-height:0}
+.more td{background:var(--soft);padding:4px 10px 18px 6.2rem}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 12px;max-width:60rem}
+summary{cursor:pointer;min-height:40px;color:var(--mute)}
+#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 22px;border-radius:8px;z-index:9;max-width:92vw}
+main{padding-bottom:40px}
+@media(max-width:820px){.home .bc,.home thead{display:none}.home tr{display:grid;grid-template-columns:repeat(5,1fr);padding:10px 0;border-bottom:1px solid var(--line)}.home td{border:0;padding:0}.home .gn{grid-column:1/-1;width:auto}.home .num{width:auto;text-align:start}.home .num::before{content:attr(data-l);display:block;font-size:1rem;color:var(--mute)}
+.list thead{display:none}.list tr{display:flex;flex-wrap:wrap;gap:0 14px;padding:10px 0;border-bottom:1px solid var(--line)}.list td{border:0;padding:0}.list td:nth-child(2){flex:1 0 100%;order:-1}.list tr.on td,.more td{background:none}.more td{padding:0}}
+</style></head><body>
+<header><button id="home" hidden>← 總覽</button><input id="q" type="search" autocomplete="off" aria-label="搜尋" placeholder="搜尋：秘3、姓名、關鍵字">
+<button id="reload" title="按一下立即更新">連線中…</button><button id="zo" aria-label="縮小字體">A−</button><button id="zi" aria-label="放大字體">A+</button></header>
+<div id="old" role="status" hidden></div>
+<main id="mainv"></main>
+<div id="msg" role="status" hidden></div>
+<script>
+{
+/* 本頁不含任何會議資料，也不含試算表代碼。
+   試算表代碼放在分享連結的 # 後面（瀏覽器不會把這段傳給伺服器），
+   資料由觀看者自己登入的 Google 帳號向試算表讀取；沒有檢視權限的人看不到內容。 */
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const okId=s=>/^[\w-]{30,80}$/.test(s||'')?s:'';
+const SHEET=okId(location.hash.slice(1))||okId(ls.get('share-sheet'));
+if(SHEET)ls.set('share-sheet',SHEET);
+/* 組別順序＝籌備會議「各組工作報告」的報告順序 */
+const G=[['秘書新聞組','秘書'],['議事文宣組','議事'],['接待組','接待'],['餐飲住宿組','餐宿'],['總務組','總務'],['資訊組','資訊'],['財務組','財務'],['統籌待指定','統籌']];
+const URG=['逾期','7日內','14日內','待補日期','正常','已完成'];
+const COL={'編號':'c','工作事項':'t','負責人':'o','協辦單位':'h','主秘設定日期':'s','預定完成日':'d','前置工作':'p','狀態':'st','實際完成日':'a','燈號':'l','原表備註':'r','檢視提醒':'k','進度回報':'g','備註':'n'};
+const LI=['逾期','7日內','14日內','正常','待補日期','已完成'],LC={'逾期':'red','7日內':'org'};
+/* 四類狀態互斥，加總＝工作數；待釐清、暫緩併入「未開始」。逾期另計，會與四類重疊 */
+const CAT=[['完成',x=>x.st==='已完成','k1'],['進行中',x=>x.st==='進行中','k2'],['未開始',x=>x.st&&x.st!=='已完成'&&x.st!=='進行中','k3'],['未填',x=>!x.st,'']];
+const F={...Object.fromEntries(CAT.map(c=>[c[0],c[1]])),'逾期':x=>x.li==='逾期','7日內':x=>x.li==='7日內'};
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const p2=n=>String(n).padStart(2,'0'),hms=t=>{const d=new Date(t);return `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`};
+let items=[],byCode={},data={},tabAt={},live=false,reading=false,tried=0,last='';
+let S={q:'',g:'',f:'',open:'',z:1,...ls.get('share-view')};
+const persist=()=>ls.set('share-view',S);
+let tm;const say=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('msg').hidden=true,3500)};
+const days=d=>{const m=/^(\d{4})\/(\d+)\/(\d+)$/.exec(d||'');if(!m)return null;const n=new Date();return Math.round((new Date(+m[1],m[2]-1,+m[3])-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)};
+const light=x=>{if(x.st==='已完成')return'已完成';const n=days(x.d);return n===null?'待補日期':n<0?'逾期':n<=7?'7日內':n<=14?'14日內':'正常'};
+const people=x=>[...new Set((x.o||'').replace(/[（(][^）)]*[）)]/g,'').split(/[、,，;；\n]/).map(s=>s.trim()).filter(s=>s&&s.length<9))];
+function load(){
+ items=[];byCode={};
+ for(const [g] of G)for(const r of data[g]||[]){const x={...r,grp:g};x.li=LI.includes(r.l)?r.l:light(x);x.ppl=people(x);
+  x.hay=[x.c,x.t,x.o,x.h,x.g,x.n,x.st,x.li,g].join('\n').toLowerCase();items.push(x);byCode[x.c]=x}
+ draw()}
+const codeRe=/^([秘接議總餐資財統])[_\s-]*0*(\d+)(?:-0*(\d+))?$/;
+const hit=(x,skipF)=>(!S.g||x.grp===S.g)&&(skipF||!S.f||F[S.f](x))&&S.q.trim().toLowerCase().split(/\s+/).every(w=>{if(!w)return true;const m=codeRe.exec(w);
+  if(m){const k=codeRe.exec(x.c);return k&&k[1]===m[1]&&+k[2]===+m[2]&&(!m[3]||+k[3]===+m[3])}return x.hay.includes(w)});
+const cnt=(a,f)=>a.filter(f).length;
+const who=x=>x.ppl.length>2?x.ppl[0]+` 等 ${x.ppl.length} 人`:x.ppl.join('、')||(x.o||'').replace(/\s+/g,' ');
+const md=d=>{const m=/^\d{4}\/(\d+)\/(\d+)$/.exec(d||'');return m?m[1]+'/'+m[2]:d||''};
+function homeHtml(){const A=items;
+ return `<div class="head"><h1>共 ${A.length} 項，完成 ${cnt(A,F['完成'])} 項，<span class="red">逾期 ${cnt(A,F['逾期'])} 項</span></h1></div>`+
+ `<table class="home"><thead><tr><th>組別</th><th class="bc">執行狀況</th><th class="num">逾期</th>${CAT.map(c=>`<th class="num"><span class="sw ${c[2]}"></span>${c[0]}</th>`).join('')}</tr></thead><tbody>${G.map(([g])=>{const a=A.filter(x=>x.grp===g),o=cnt(a,F['逾期']);
+ return `<tr data-g="${g}"><td class="gn"><button data-g="${g}">${g}</button></td><td class="bc"><div class="bar" role="img" aria-label="${CAT.map(c=>c[0]+cnt(a,c[1])).join('、')}">${CAT.slice(0,3).map(c=>`<i class="${c[2]}" style="width:${a.length?cnt(a,c[1])/a.length*100:0}%"></i>`).join('')}</div></td><td class="num ${o?'red':'z'}" data-l="逾期" data-f="逾期">${o}</td>${CAT.map(c=>{const n=cnt(a,c[1]);return `<td class="num ${n?'':'z'}" data-l="${c[0]}" data-f="${c[0]}">${n}</td>`}).join('')}</tr>`}).join('')}</tbody></table>`}
+function listHtml(){
+ const base=items.filter(x=>hit(x,true)),gi=x=>G.findIndex(g=>g[0]===x.grp);
+ const v=base.filter(x=>hit(x)).map((x,i)=>[x,i]).sort(([a,i],[b,j])=>gi(a)-gi(b)||URG.indexOf(a.li)-URG.indexOf(b.li)||i-j).map(p=>p[0]);
+ const nx=S.g&&G[G.findIndex(g=>g[0]===S.g)+1];
+ return `<div class="head"><h1>${S.g?esc(S.g):'搜尋結果'}</h1>${nx?`<button data-g="${nx[0]}">下一組：${nx[1]}</button>`:''}</div>
+ <div class="row" role="group" aria-label="篩選">${['','逾期','7日內',...CAT.map(c=>c[0])].map(f=>{const n=f?cnt(base,F[f]):base.length;return n||f===S.f?`<button data-f="${f}" aria-pressed="${S.f===f}"><span class="${S.f===f?'':LC[f]||''}">${f||'全部'} ${n}</span></button>`:''}).join('')}</div>
+ ${v.length?`<table class="list"><thead><tr><th>編號</th><th>工作事項</th><th>負責人</th><th>預定完成</th><th>狀態</th><th>燈號</th></tr></thead><tbody>${v.map(x=>{const on=S.open===x.c;
+ return `<tr data-c="${esc(x.c)}" class="${on?'on':''}"><td class="nb">${esc(x.c)}</td><td><button class="ti" aria-expanded="${on}">${esc(x.t)}</button></td><td>${esc(who(x))||'<span class="mute">未填</span>'}</td><td class="nb">${esc(md(x.d))||`<span class="mute">${/逾期|日內|正常/.test(x.li)?'見原表':'未填'}</span>`}</td><td class="${x.st==='已完成'?'grn':''}">${esc(x.st)||'<span class="mute">未填</span>'}</td><td class="nb ${LC[x.li]||'mute'}">${/已完成|待補/.test(x.li)?'':esc(x.li)}</td></tr>${on?`<tr class="more"><td colspan="6"><div class="pre">${esc(x.g||x.n||'本組尚未填寫執行成果')}</div>${!x.g&&!x.n&&x.k&&!/^預定完成日、狀態待本組補填。$/.test(x.k)?`<details><summary>「檢視提醒」欄另有內容</summary><div class="pre mute">${esc(x.k)}</div></details>`:''}${x.ppl.length>2?`<div class="pre mute">負責人：${esc(x.ppl.join('、'))}</div>`:''}${x.g&&x.n?`<div class="pre mute">備註：${esc(x.n)}</div>`:''}</td></tr>`:''}`}).join('')}</tbody></table>`:'<p>沒有符合的項目。</p>'}`}
+const HELP=`<div class="head"><h1>還讀不到管控表</h1></div><p>請確認三件事，再按右上角重試：</p><ol><li>這個瀏覽器已登入有檢視權限的 Google 帳號（學校帳號）。</li><li>開的是完整的分享連結，包含 # 後面那一串。</li><li>不是無痕視窗，也沒有封鎖第三方 Cookie。</li></ol>${SHEET?`<p><a href="https://docs.google.com/spreadsheets/d/${SHEET}/edit" target="_blank" rel="noopener">直接開啟線上管控表</a></p>`:''}`;
+function draw(){
+ const home=!S.g&&!S.q.trim();$('home').hidden=home;
+ const h=!items.length?(reading?'<p>正在連線到線上管控表…</p>':HELP):home?homeHtml():listHtml();if(h!==last)$('mainv').innerHTML=last=h;persist()}
+
+function parse(v){const h=v.findIndex(r=>String(r[0]).trim()==='編號');if(h<0)throw new Error('找不到標題列');
+ const k=v[h].map(s=>COL[String(s).split(/[\n（(]/)[0].trim()]);
+ return v.slice(h+1).filter(r=>String(r[0]??'').trim()).map(r=>{const o={};r.forEach((c,i)=>{c=String(c??'').trim();if(k[i]&&c)o[k[i]]=c});return o})}
+/* 以 JSONP 讀取單一分頁。第 5 列是標題列。u 是瀏覽器登入的第幾個 Google 帳號 */
+let seq=0,acct=ls.get('share-acct')||0;
+function jsonp(g,u){return new Promise((ok,no)=>{
+ const f='__gv'+(++seq),s=document.createElement('script');
+ const end=(fn,v)=>{clearTimeout(t);s.remove();window[f]=()=>{};setTimeout(()=>delete window[f],60000);fn(v)};
+ const t=setTimeout(()=>end(no,new Error('timeout')),15000);
+ window[f]=r=>r?.status==='error'||!r?.table?end(no,new Error(r?.errors?.[0]?.reason||'error')):end(ok,r.table);
+ s.onerror=()=>end(no,new Error('blocked'));s.onload=()=>setTimeout(()=>end(no,new Error('login')),0);
+ s.src=`https://docs.google.com/spreadsheets/u/${u}/d/${SHEET}/gviz/tq?tqx=responseHandler:${f}&headers=1&range=A5:P300&sheet=${encodeURIComponent(g)}&_=${Date.now()}`;
+ document.head.append(s)})}
+const val=c=>c==null?'':/^Date\(/.test(c.v)?c.v.replace(/^Date\((\d+),(\d+),(\d+).*$/,(m,y,mo,d)=>`${y}/${+mo+1}/${d}`):c.v??c.f??'';
+async function readTab(g){const t=await jsonp(g,acct),rows=parse([t.cols.map(c=>c.label||''),...t.rows.map(r=>r.c.map(val))]);
+ if(!rows.length&&data[g]?.length)throw new Error('空白分頁');return rows}
+
+/* 每 30 秒重讀；某一組失敗只保留該組上次內容，不影響其他組 */
+const EVERY=30000,LATE=75000;let wait=EVERY;
+function status2(){
+ const el=$('reload'),now=Date.now();
+ if(!live){el.textContent=reading?'連線中…':'● 未連線，按此重試';el.className=reading?'':'red';$('old').hidden=true;return}
+ const at=G.map(([g])=>tabAt[g]||0),late=G.filter(([g])=>now-(tabAt[g]||0)>LATE),all=late.length===G.length;
+ el.textContent=all?'● 連線中斷，按此重試':late.length?`● ${late.length} 組未更新，按此重試`:`● 即時 ${hms(Math.min(...at))}`;el.className=late.length?'red':'grn';
+ $('old').hidden=!late.length;
+ if(late.length)$('old').textContent=all?`連線中斷，畫面停在 ${hms(Math.max(...at))} 的線上資料，正在自動重試`:`${late.map(([g])=>`${g}（${tabAt[g]?hms(tabAt[g])+' 的資料':'尚未讀到'}）`).join('、')}暫時讀不到最新內容，正在自動重試`}
+async function refresh(manual){
+ if(reading||!SHEET)return draw();
+ reading=true;tried=Date.now();status2();if(!items.length)draw();let err=0,ok=0;
+ const one=async([g])=>{try{data[g]=await readTab(g);tabAt[g]=Date.now();ok++}catch{err++}};
+ if(!live){for(const u of new Set([acct,0,1,2,3])){acct=u;err=0;await one(G[0]);if(ok)break}if(ok)ls.set('share-acct',acct)}
+ if(live||ok)await Promise.all((live?G:G.slice(1)).map(one));
+ reading=false;if(ok)live=true;wait=err?Math.min(wait*2,120000):EVERY;load();status2();
+ if(manual===true)say(ok&&!err?'已更新為最新線上資料':'這次沒有讀到最新資料，會自動重試')}
+$('reload').onclick=()=>refresh(true);
+const again=ms=>{if(!document.hidden&&Date.now()-tried>=ms)refresh()};
+document.addEventListener('visibilitychange',()=>again(5000));addEventListener('online',()=>again(0));addEventListener('hashchange',()=>location.reload());
+setInterval(()=>{again(wait);status2()},1000);
+
+const view=o=>{Object.assign(S,{open:'',f:''},o);$('q').value=S.q;draw();scrollTo(0,0)};
+$('mainv').addEventListener('click',e=>{
+ const g=e.target.closest('[data-g]'),f=e.target.closest('[data-f]'),c=e.target.closest('tr[data-c]');
+ if(g)return view({g:g.dataset.g,q:'',f:f&&+f.textContent?f.dataset.f:''});
+ if(f){S.f=f.dataset.f;S.open='';return draw()}
+ if(c&&!String(getSelection())){S.open=S.open===c.dataset.c?'':c.dataset.c;draw()}});
+$('home').onclick=()=>view({g:'',q:''});
+$('q').oninput=()=>{Object.assign(S,{q:$('q').value,g:'',f:'',open:''});draw()};
+const zoom=n=>{S.z=Math.min(2.5,Math.max(1,Math.round((S.z+n)*100)/100));document.documentElement.style.setProperty('--z',S.z);$('zo').disabled=S.z<=1;persist()};
+$('zi').onclick=()=>zoom(.15);$('zo').onclick=()=>zoom(-.15);
+$('q').value=S.q;zoom(0);status2();refresh();
+}
+</script></body></html>
